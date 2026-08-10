@@ -18,7 +18,7 @@
 import { clubPreset } from "../../src/lib/clubs";
 import type { Branding } from "../../src/lib/types";
 
-const SLUG = process.env.ORG_ID ?? "silent-souls";
+const SLUG = process.env.ORG_ID ?? "ninth-circle";
 const preset = clubPreset(SLUG);
 
 export const ORG_SLUG = SLUG;

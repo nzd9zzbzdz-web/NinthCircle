@@ -1,5 +1,4 @@
 import { PLATFORM_PRESET } from "./platform";
-import { SILENT_SOULS_PRESET } from "./silent-souls";
 import type { ClubPreset } from "./types";
 
 export type { ClubPreset } from "./types";
@@ -8,18 +7,20 @@ export { PLATFORM_PRESET } from "./platform";
 /**
  * Repo-side club presets, keyed by ORG SLUG.
  *
- * Adding a club to a shared deployment means adding one entry here plus a
- * `public/brand/<slug>/` folder, and nothing else. Adding NOTHING is also
- * valid: the club renders the blank platform preset and is branded entirely
- * from Admin -> Branding.
+ * This deployment serves ONE club (see `ORG_SLUG` in src/lib/tenant-lock.ts),
+ * and that club is branded entirely from Admin -> Branding, so the registry is
+ * empty and every slug resolves to the blank platform preset.
  *
- * The lookup is by slug rather than org id because the slug is the thing a
- * human types, the thing the URL carries, and the thing the asset folder is
- * named after. (For this org they happen to be the same string.)
+ * Add an entry here only for what Admin cannot reach: the About page story and
+ * creed, the home page pillar copy, the Contact page details, the hierarchy
+ * plate art, and the hero clip. Copy the shape from `platform.ts`, name the
+ * file after the slug, and register it below.
+ *
+ * Deliberately empty rather than carrying another club's preset: a preset is
+ * the one thing in this codebase that can put someone else's identity on this
+ * club's pages, and the only guaranteed way it cannot is for it not to be here.
  */
-const PRESETS: Record<string, ClubPreset> = {
-  [SILENT_SOULS_PRESET.slug]: SILENT_SOULS_PRESET,
-};
+const PRESETS: Record<string, ClubPreset> = {};
 
 /**
  * The preset for a slug, or the blank one.

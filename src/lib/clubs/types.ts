@@ -11,9 +11,9 @@ import type { Branding, BrandingAssetKey, BrandingColors } from "@/lib/types";
  * leaked between Firestore documents, but everything leaked through the
  * fallbacks.
  *
- * So a preset is keyed by ORG SLUG. `silent-souls` is the Ravens; anything
- * without a preset gets `PLATFORM_PRESET`, which is deliberately blank. A new
- * club can therefore never inherit another club's identity by omission — the
+ * So a preset is keyed by ORG SLUG. Anything without one gets
+ * `PLATFORM_PRESET`, which is deliberately blank. A
+ * club can therefore never inherit another club’s identity by omission: the
  * worst it can do is look unfinished, which is the honest state of a club
  * nobody has branded yet.
  *

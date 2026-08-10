@@ -46,7 +46,7 @@ const app = getApps()[0] ?? initializeApp({ projectId: PROJECT_ID });
 const auth = getAuth(app);
 const db: Firestore = getFirestore(app);
 
-const ORG_ID = "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 
 // ── Patches ────────────────────────────────────────────────────────────
 
@@ -89,7 +89,7 @@ const PATCHES: PatchSeed[] = [
     emblem: c.emblem,
   })),
   p("presidents-citation", "President's Citation", "recognition", "Awarded personally by the President for exceptional service.", 3, null, "front", 0.5, 0.68),
-  p("brotherhoods-honor", "Brotherhood's Honor", "recognition", "Awarded by club vote for embodying the spirit of the Ravens.", 3, null, "front", 0.5, 0.78),
+  p("brotherhoods-honor", "Brotherhood's Honor", "recognition", "Awarded by club vote for embodying the spirit of the club.", 3, null, "front", 0.5, 0.78),
   p("war-veteran", "War Veteran", "legendary", "Stood their ground when the club needed them most. Manual award.", 4, null, "back", 0.5, 0.45),
 ];
 

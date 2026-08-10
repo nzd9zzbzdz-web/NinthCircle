@@ -1,182 +1,109 @@
 import { describe, expect, it } from "vitest";
-import { PLATFORM_PRESET, clubPreset } from "@/lib/clubs";
-import { SILENT_SOULS_PRESET } from "@/lib/clubs/silent-souls";
+import { PLATFORM_PRESET, PRESET_SLUGS, clubPreset } from "@/lib/clubs";
 import { defaultAssetsFor, defaultBrandingFor } from "@/lib/branding-defaults";
 import { resolveBranding } from "@/lib/branding-resolve";
 import { BRANDING_ASSET_KEYS } from "@/lib/types";
 
 /**
- * The property this whole preset layer exists for: a club with no preset and
- * no saved branding must inherit NOTHING from another club.
+ * This deployment serves ONE club, so the isolation property it needs is the
+ * inverse of the one upstream tests: not "club A cannot see club B's branding"
+ * but "this repo contains no club's branding except its own".
  *
- * Isolation used to hold in Firestore and leak through the fallbacks — every
- * unset field resolved to the Ravens, because the Ravens WERE the default. A
- * second club that had not uploaded a logo rendered the Ravens' patch. These
- * tests are what stops that regressing: they assert on the absence of one
- * club's values from another's resolved branding, so re-introducing a shared
- * default fails here rather than on someone's live site.
+ * That matters because the orgs share a Firestore database with the upstream
+ * deployment. If a preset for another club were ever copied in here — during a
+ * merge from upstream, say — this site would start rendering that club's
+ * colours and history for anyone who reached its slug. These tests fail if
+ * that happens.
+ *
+ * The upstream repo has the mirror-image version of this file, comparing two
+ * real presets. Expect a conflict here when merging upstream; keep this copy.
  */
 
-const RAVENS = SILENT_SOULS_PRESET;
-const NEW_CLUB = "blue-wolves";
+const CLUB = "ninth-circle";
 
-/** Every string a resolved branding value can render, flattened. */
-function renderedStrings(slug: string): string[] {
-  const out: string[] = [];
-  for (const surface of ["public", "portal"] as const) {
-    const r = resolveBranding(null, surface, { slug });
-    out.push(
-      r.name,
-      r.shortName,
-      r.location,
-      r.addressLine,
-      r.tagline,
-      r.mission,
-      r.anthemVideoId,
-      ...Object.values(r.colors),
-      ...Object.values(r.assets),
-    );
-  }
-  const preset = clubPreset(slug);
-  out.push(
-    ...preset.copy.story,
-    ...preset.copy.storyTitles,
-    ...preset.copy.creed,
-    ...preset.copy.values.flat(),
-    ...preset.copy.pillars.flatMap((p) => [p.title, p.body]),
-    preset.copy.closingHeading,
-    preset.copy.closingBody,
-    preset.contact.venue,
-    ...preset.contact.addressLines,
-    ...preset.contact.hours,
-    preset.plateArt ?? "",
-    preset.heroVideo ?? "",
-  );
-  return out.filter(Boolean);
-}
-
-describe("club presets", () => {
-  it("an unknown slug gets the blank platform preset, not the Ravens", () => {
-    expect(clubPreset(NEW_CLUB)).toBe(PLATFORM_PRESET);
-    expect(clubPreset(undefined)).toBe(PLATFORM_PRESET);
-    expect(clubPreset("")).toBe(PLATFORM_PRESET);
+describe("this repo carries no other club's identity", () => {
+  it("registers no presets at all", () => {
+    // Empty is the intended state: the club is branded from Admin. If a preset
+    // is added for THIS club, update the guard below rather than deleting it.
+    expect(PRESET_SLUGS).toEqual([]);
   });
 
-  it("the founding club still resolves to its own preset", () => {
-    expect(clubPreset("silent-souls")).toBe(RAVENS);
-  });
-});
-
-describe("a preset-less club inherits nothing from the Ravens", () => {
-  const theirs = renderedStrings(NEW_CLUB);
-
-  it("renders none of the Ravens' identity strings", () => {
-    for (const value of [
-      RAVENS.identity.displayName,
-      RAVENS.identity.publicName,
-      RAVENS.identity.shortName,
-      RAVENS.identity.location,
-      RAVENS.identity.addressLine,
-      RAVENS.identity.publicTagline,
-      RAVENS.identity.mission,
-      RAVENS.identity.anthemVideoId,
-    ]) {
-      expect(theirs).not.toContain(value);
+  it("every slug resolves to the blank platform preset", () => {
+    for (const slug of [CLUB, "silent-souls", "anything-else", "", undefined]) {
+      expect(clubPreset(slug)).toBe(PLATFORM_PRESET);
     }
   });
 
-  it("renders none of the Ravens' colours", () => {
-    const ravensColors = new Set([
-      ...Object.values(RAVENS.colors.portal),
-      ...Object.values(RAVENS.colors.public),
-    ]);
-    for (const value of theirs) {
-      expect(ravensColors.has(value)).toBe(false);
-    }
+  it("the blank preset carries no club copy", () => {
+    const { copy, contact } = PLATFORM_PRESET;
+    expect(copy.story).toEqual([]);
+    expect(copy.creed).toEqual([]);
+    expect(copy.values).toEqual([]);
+    expect(copy.closingHeading).toBe("");
+    expect(contact.addressLines).toEqual([]);
+    expect(contact.hours).toEqual([]);
   });
 
-  it("points at none of the Ravens' artwork", () => {
-    const ravensArt = new Set<string>([
-      ...Object.values(RAVENS.assets),
-      RAVENS.plateArt ?? "",
-      RAVENS.heroVideo ?? "",
-    ]);
-    // The shadow figure is the one deliberate exception: it depicts a person
-    // and carries no club marks, so it is platform art rather than the
-    // Ravens'. If that ever stops being true, this line should fail.
-    ravensArt.delete(PLATFORM_PRESET.assets.defaultAvatar);
-    for (const value of theirs) {
-      expect(ravensArt.has(value)).toBe(false);
-    }
+  it("the blank preset has no hierarchy plate and no hero clip", () => {
+    // Both are repo-only art. Null keeps the stacked officer panel and the
+    // poster image, rather than reaching for a file that is not ours.
+    expect(PLATFORM_PRESET.plateArt).toBeNull();
+    expect(PLATFORM_PRESET.heroVideo).toBeNull();
   });
 
-  it("tells none of the Ravens' story", () => {
-    // PROSE only. Section labels like "Brotherhood" and "Our Code" are the
-    // shape of the page rather than one club's writing, and the blank preset
-    // legitimately reuses them as headings for its own empty slots. What must
-    // never cross is the sentences: a club's history, creed and value copy.
-    const ravensProse = [
-      ...RAVENS.copy.story,
-      ...RAVENS.copy.creed,
-      ...RAVENS.copy.values.map(([, body]) => body),
-      ...RAVENS.copy.pillars.map((p) => p.body),
-      RAVENS.copy.closingBody,
-      ...RAVENS.contact.addressLines,
-      RAVENS.contact.venue,
-    ].filter((line) => line.length > 20);
-
-    for (const line of ravensProse) {
-      expect(theirs).not.toContain(line);
-    }
-  });
-
-  it("has no hierarchy plate, so it cannot wear another club's engraving", () => {
-    expect(clubPreset(NEW_CLUB).plateArt).toBeNull();
-  });
-
-  it("resolves every asset slot to something renderable", () => {
-    const assets = defaultAssetsFor(NEW_CLUB);
+  it("every shipped asset comes from the platform set", () => {
+    const assets = defaultAssetsFor(CLUB);
     for (const key of BRANDING_ASSET_KEYS) {
-      expect(assets[key], key).toMatch(/^\/[\w\-./]+\.(webp|png|jpg|svg)$/);
+      expect(assets[key], key).toMatch(/^\/brand\/(_platform|members)\//);
     }
   });
 });
 
-describe("the founding club is unchanged by the preset layer", () => {
-  it("resolves the exact palette it shipped with", () => {
+describe("an unbranded club still renders", () => {
+  it("resolves a complete palette and asset set from nothing", () => {
     for (const surface of ["public", "portal"] as const) {
-      const resolved = resolveBranding(null, surface, { slug: "silent-souls" });
-      expect(resolved.colors).toMatchObject(RAVENS.colors[surface]);
-      expect(resolved.name).toBe(RAVENS.identity.displayName);
-      expect(resolved.assets).toEqual(RAVENS.assets);
+      const r = resolveBranding(null, surface, { slug: CLUB });
+      for (const [token, value] of Object.entries(r.colors)) {
+        expect(value, token).toBeTruthy();
+      }
+      for (const key of BRANDING_ASSET_KEYS) {
+        expect(r.assets[key], key).toBeTruthy();
+      }
     }
   });
 
-  it("keeps the public and portal surfaces distinct where they always were", () => {
-    const pub = defaultBrandingFor("silent-souls", "public");
-    const portal = defaultBrandingFor("silent-souls", "portal");
-    // Crimson structure on the shopfront, weathered bone in the clubhouse.
-    expect(pub.colors.border).not.toBe(portal.colors.border);
-    expect(pub.tagline).toBe(RAVENS.identity.publicTagline);
-    expect(portal.tagline).toBe(RAVENS.identity.portalTagline);
+  it("shows the organization's own name before the placeholder", () => {
+    const r = resolveBranding(null, "public", {
+      slug: CLUB,
+      name: "Ninth Circle MC",
+    });
+    expect(r.name).toBe("Ninth Circle MC");
+    // No stored short name and none in the blank preset, so it is derived.
+    expect(r.shortName).toBe("NCM");
   });
 
-  it("a stored branding document still overrides the preset", () => {
-    const resolved = resolveBranding(
+  it("leaves the anthem empty so no player is mounted", () => {
+    // The layouts skip <MusicPlayer> on an empty id. With one, the embed loads
+    // anyway and YouTube shows "This video is unavailable".
+    expect(defaultBrandingFor(CLUB, "public").anthemVideoId).toBe("");
+  });
+
+  it("a stored branding document overrides everything", () => {
+    const r = resolveBranding(
       {
-        colors: { ...RAVENS.colors.portal, primary: "#1E5FD9" },
-        fonts: RAVENS.fonts,
-        orgDisplayName: "Azure Wolves MC",
+        colors: { ...PLATFORM_PRESET.colors.portal, primary: "#1E5FD9" },
+        fonts: PLATFORM_PRESET.fonts,
+        orgDisplayName: "Ninth Circle MC",
         assets: { clubPatch: "/api/orgs/x/branding/clubPatch?v=1" },
       },
       "portal",
-      { slug: "silent-souls" },
+      { slug: CLUB },
     );
-    expect(resolved.colors.primary).toBe("#1E5FD9");
-    expect(resolved.name).toBe("Azure Wolves MC");
-    expect(resolved.assets.clubPatch).toBe("/api/orgs/x/branding/clubPatch?v=1");
-    expect(resolved.customAssets.has("clubPatch")).toBe(true);
-    // Untouched slots still come from the preset.
-    expect(resolved.assets.characterStage).toBe(RAVENS.assets.characterStage);
+    expect(r.colors.primary).toBe("#1E5FD9");
+    expect(r.name).toBe("Ninth Circle MC");
+    expect(r.assets.clubPatch).toBe("/api/orgs/x/branding/clubPatch?v=1");
+    expect(r.customAssets.has("clubPatch")).toBe(true);
+    // Untouched slots still come from the platform set.
+    expect(r.assets.characterStage).toBe(PLATFORM_PRESET.assets.characterStage);
   });
 });

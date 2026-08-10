@@ -130,7 +130,7 @@ describe("syncDefaultRanks", () => {
     await orgRef(ORG).collection("rankVisuals").doc("patched-member").set({
       showsColors: true,
       grants: [
-        { kind: "topRocker", surface: "back", u: 0.5, v: 0.15, scale: 1, text: "Ravens of Death MC" },
+        { kind: "topRocker", surface: "back", u: 0.5, v: 0.15, scale: 1, text: "Ninth Circle MC" },
         { kind: "centerPatch", surface: "back", u: 0.5, v: 0.4, scale: 1, text: "" },
         { kind: "bottomRocker", surface: "back", u: 0.5, v: 0.68, scale: 1, text: "San Andreas" },
       ],
@@ -143,7 +143,7 @@ describe("syncDefaultRanks", () => {
     ).data()!;
     expect(visual.showsColors).toBe(true);
     expect(visual.grants).toContainEqual(
-      expect.objectContaining({ kind: "topRocker", text: "Ravens of Death MC" }),
+      expect.objectContaining({ kind: "topRocker", text: "Ninth Circle MC" }),
     );
     expect(visual.grants).toContainEqual(
       expect.objectContaining({ kind: "bottomRocker", text: "San Andreas" }),

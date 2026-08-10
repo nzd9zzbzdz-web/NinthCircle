@@ -13,8 +13,8 @@ import type { Branding, BrandingAssetKey } from "@/lib/types";
  * rendered the Ravens' patch.
  *
  * So the defaults are now a function of the ORG SLUG, resolved through
- * `src/lib/clubs`. `silent-souls` gets the Ravens preset (byte-identical to
- * what shipped before); any other slug gets the blank platform preset. There
+ * `src/lib/clubs`. This deployment registers no presets, so every slug gets
+ * the blank platform one and the club is branded from Admin. There
  * is no code path by which one club can render another club's identity.
  *
  * No "server-only" marker: the admin editor and its live preview are client

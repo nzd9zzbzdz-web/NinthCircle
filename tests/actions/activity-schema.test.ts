@@ -8,7 +8,7 @@ import { submitActivitySchema } from "@/lib/schemas/activity";
 import { MAX_ACTIVITY_QUANTITY } from "@/lib/constants";
 
 const base = {
-  orgId: "silent-souls",
+  orgId: "ninth-circle",
   date: new Date("2026-08-03"),
   description: "Cooked Brick of Coke",
   witnesses: [],

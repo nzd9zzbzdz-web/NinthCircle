@@ -20,7 +20,7 @@ import {
 } from "../src/lib/character-key";
 
 const [, , inputPath, memberId, orgIdArg] = process.argv;
-const ORG_ID = orgIdArg ?? "silent-souls";
+const ORG_ID = orgIdArg ?? "ninth-circle";
 
 if (!inputPath || !memberId) {
   console.error('Usage: npm run add-character -- <image> <memberId> [orgId]');

@@ -124,9 +124,9 @@ export async function resetBranding(raw: {
 
   try {
     const access = await requireOrgRole(raw.orgId, "admin");
-    // Which club this is decides what "default" MEANS — the Ravens preset for
-    // silent-souls, the blank platform one for anybody else. Resetting to a
-    // global default is what used to hand a new club the Ravens palette.
+    // Which club this is decides what "default" MEANS. With no preset
+    // registered in this repo that is the blank platform one, so Reset returns
+    // the club to unbranded rather than to what the template shipped with.
     const org = await getOrgById(raw.orgId);
     const fallback = defaultBrandingFor(org?.slug, raw.surface);
 

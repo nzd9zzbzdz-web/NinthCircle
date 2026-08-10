@@ -28,7 +28,7 @@ const PROJECT_ID =
   process.env.PROJECT_ID ??
   process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ??
   "demo-brotherhood-portal";
-const ORG_ID = process.env.ORG_ID ?? "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 const DRY = process.argv.includes("--dry");
 
 if (

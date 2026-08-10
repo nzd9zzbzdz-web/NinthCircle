@@ -1,23 +1,44 @@
 @AGENTS.md
 
-# Brotherhood Portal Platform
+# Ninth Circle Portal
 
-Multi-tenant GTA RP organization management platform. First tenant: **Ravens of Death MC**
-(public face: "Ravens of Death Community Foundation"; the real product is the private
-portal behind /volunteer-resources login). Renamed from "Silent Souls MC" 2026-07-15 —
-the org slug is still `silent-souls` and demo emails are still @silentsouls.rp.
+Multi-tenant GTA RP organization management platform. This deployment serves ONE
+club, slug **`ninth-circle`**. The real product is the private portal behind the
+/volunteer-resources login; the public site is the cover story.
+
+**This repo is a copy.** Cloned from the founding club's portal (`upstream`,
+github.com/nzd9zzbzdz-web/SilentSouls) with every trace of that club removed:
+its preset, artwork, gallery, anthem and copy. Fixes flow one way:
+
+```bash
+git fetch upstream && git merge upstream/main
+```
+
+Expect conflicts ONLY in the files meant to differ — `src/lib/clubs/`,
+`tests/lib/club-isolation.test.ts`, this file, `public/brand/`,
+`public/gallery/`, and the default slug in `src/app/page.tsx` and `scripts/*`.
+Keep this repo's copy of those; take upstream's for everything else.
+
+**Both clubs share one Firebase project.** They are separate organization
+documents and cannot see each other's members or data, but they share the
+Firestore free-tier quota, so the caching layer is load-bearing. `ORG_SLUG`
+pins this deployment to its own club so the other never renders on this domain.
 
 ## Running locally (everything on emulators — no Firebase account needed)
 
 ```powershell
 npm run emulators   # Firebase emulator suite (auth 9099, firestore 8080, storage 9199, UI 4000)
-npm run seed        # DESTRUCTIVE: wipes + reseeds the org, 6 members, 15 patches, demo data
 npm run dev         # Next.js on :3000  (or use dev.cmd which fixes PATH)
 ```
 
-Demo logins (password `brotherhood`): reaper@silentsouls.rp (admin/President),
-six@silentsouls.rp (officer), thorn@silentsouls.rp (officer), ledger@ / static@ (members),
-patch@silentsouls.rp (prospect, 1 club run from Road Warrior), platform@brotherhood.app (super admin).
+`npm run seed` is DESTRUCTIVE and still seeds the TEMPLATE's demo club — six
+members with the founding club's road names. Fine for exercising the app
+locally, wrong for this club's real data. To create the club for real use
+`scripts/bootstrap.ts`: structure and one admin account, no demo members.
+
+```bash
+ORG_ID=ninth-circle ADMIN_EMAIL=you@example.com npx tsx scripts/bootstrap.ts
+```
 
 `npm test` = vitest (rules isolation + patch engine; requires emulators running).
 `npm run typecheck` before committing.

@@ -23,7 +23,7 @@ import {
 
 const PROJECT_ID =
   process.env.PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "demo-brotherhood-portal";
-const ORG_ID = process.env.ORG_ID ?? "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 
 if (!process.env.FIRESTORE_EMULATOR_HOST && !process.env.GOOGLE_APPLICATION_CREDENTIALS && !process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
   console.error("No emulator host and no live credentials configured.");
@@ -41,7 +41,7 @@ const db = getFirestore(getApps()[0] ?? initializeApp({ projectId: PROJECT_ID })
   );
   await org.collection("branding").doc("portal").set(portalBranding, { merge: true });
   await org.collection("branding").doc("public").set(publicBranding, { merge: true });
-  console.log(`Applied Ravens of Death branding → ${target} · ${PROJECT_ID} · org ${ORG_ID}`);
+  console.log(`Applied club branding → ${target} · ${PROJECT_ID} · org ${ORG_ID}`);
   console.log("(name + publicName + portal/public branding merged; no other data touched)");
   process.exit(0);
 })().catch((e) => {

@@ -4,12 +4,12 @@
  *
  * Emulator:
  *   npm run emulators   # in another terminal
- *   ORG_ID=silent-souls npx tsx scripts/migrate-cut.ts
+ *   ORG_ID=ninth-circle npx tsx scripts/migrate-cut.ts
  *
  * Live:
  *   GOOGLE_APPLICATION_CREDENTIALS=<sa.json> \
- *   NEXT_PUBLIC_FIREBASE_PROJECT_ID=silent-souls \
- *   ORG_ID=silent-souls \
+ *   NEXT_PUBLIC_FIREBASE_PROJECT_ID=ninth-circle \
+ *   ORG_ID=ninth-circle \
  *   npx tsx scripts/migrate-cut.ts
  */
 import { config } from "dotenv";
@@ -21,7 +21,7 @@ import { writeCutConfig } from "./lib/writeCutConfig";
 import { ORG_DISPLAY_NAME } from "./lib/branding";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "demo-brotherhood-portal";
-const ORG_ID = process.env.ORG_ID ?? "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 const ORG_NAME = process.env.ORG_NAME ?? ORG_DISPLAY_NAME;
 const ORG_LOCATION = process.env.ORG_LOCATION ?? "San Andreas";
 

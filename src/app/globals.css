@@ -29,8 +29,8 @@
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #a3a3a3;
-  --chart-1: #D9362B;
-  --chart-2: #54213F;
+  --chart-1: #6B7280;
+  --chart-2: #2A2A30;
   --chart-3: #0891b2;
   --chart-4: #ea580c;
   --chart-5: #737373;
@@ -74,56 +74,60 @@
   --text-muted: #737373;
 }
 
-/* Dark clubhouse fallbacks — Ravens of Death palette (never pure #000). */
+/* Dark fallback for anything rendering OUTSIDE a [data-surface] subtree — a
+   404, an error boundary. <BrandStyle> overrides every one of these per
+   surface from the club's branding, so these are only ever seen on pages that
+   have no club. They mirror PLATFORM_PRESET in src/lib/clubs/platform.ts: a
+   neutral room, deliberately not any club's colours. */
 .dark {
-  --background: #050407;
-  --foreground: #EEE7E8;
-  --card: #151017;
-  --card-foreground: #EEE7E8;
-  --popover: #151017;
-  --popover-foreground: #EEE7E8;
-  --primary: #D9362B;
-  --primary-foreground: #EEE7E8;
-  --secondary: #2D111F;
-  --secondary-foreground: #EEE7E8;
-  --muted: #2D111F;
-  --muted-foreground: #B8A0A5;
-  --accent: #54213F;
-  --accent-foreground: #EEE7E8;
-  --destructive: #941B22;
-  --destructive-foreground: #EEE7E8;
+  --background: #0A0A0C;
+  --foreground: #E8E8EA;
+  --card: #141417;
+  --card-foreground: #E8E8EA;
+  --popover: #141417;
+  --popover-foreground: #E8E8EA;
+  --primary: #6B7280;
+  --primary-foreground: #E8E8EA;
+  --secondary: #1E1E22;
+  --secondary-foreground: #E8E8EA;
+  --muted: #1E1E22;
+  --muted-foreground: #9A9AA2;
+  --accent: #2A2A30;
+  --accent-foreground: #E8E8EA;
+  --destructive: #B03A34;
+  --destructive-foreground: #E8E8EA;
   /* Structure is weathered bone, not crimson — ember is reserved for state.
      See src/lib/branding-defaults.ts, the source of truth these mirror. */
-  --border: rgba(184, 160, 165, 0.14);
-  --input: rgba(184, 160, 165, 0.24);
-  --ring: #D9362B;
+  --border: rgba(232, 232, 234, 0.12);
+  --input: rgba(232, 232, 234, 0.20);
+  --ring: #6B7280;
   /* Below Void Black: the rail reads as recessed, not as a floating card. */
-  --sidebar: #030206;
-  --sidebar-foreground: #EEE7E8;
-  --sidebar-primary: #D9362B;
-  --sidebar-primary-foreground: #EEE7E8;
-  --sidebar-accent: #2D111F;
-  --sidebar-accent-foreground: #EEE7E8;
-  --sidebar-border: rgba(184, 160, 165, 0.16);
-  --sidebar-ring: #D9362B;
+  --sidebar: #08080A;
+  --sidebar-foreground: #E8E8EA;
+  --sidebar-primary: #6B7280;
+  --sidebar-primary-foreground: #E8E8EA;
+  --sidebar-accent: #1E1E22;
+  --sidebar-accent-foreground: #E8E8EA;
+  --sidebar-border: rgba(232, 232, 234, 0.14);
+  --sidebar-ring: #6B7280;
 
   /* Semantic layer, dark. Same note as :root — restated, not aliased. */
-  --brand-primary: #D9362B;
-  --brand-secondary: #2D111F;
-  --brand-accent: #54213F;
-  --brand-on-primary: #EEE7E8;
-  --brand-accent-hover: color-mix(in srgb, #D9362B 82%, #EEE7E8);
-  --brand-glow: #D9362B;
-  --background-main: #050407;
-  --background-sidebar: #030206;
-  --background-panel: #151017;
-  --background-elevated: #1D1620;
-  --border-primary: rgba(184, 160, 165, 0.14);
-  --border-subtle: color-mix(in srgb, rgba(184, 160, 165, 0.14) 55%, transparent);
-  --border-strong: rgba(184, 160, 165, 0.24);
-  --text-primary: #EEE7E8;
-  --text-secondary: color-mix(in srgb, #EEE7E8 78%, transparent);
-  --text-muted: #B8A0A5;
+  --brand-primary: #6B7280;
+  --brand-secondary: #1E1E22;
+  --brand-accent: #2A2A30;
+  --brand-on-primary: #E8E8EA;
+  --brand-accent-hover: color-mix(in srgb, #6B7280 82%, #E8E8EA);
+  --brand-glow: #6B7280;
+  --background-main: #0A0A0C;
+  --background-sidebar: #08080A;
+  --background-panel: #141417;
+  --background-elevated: #1B1B1F;
+  --border-primary: rgba(232, 232, 234, 0.12);
+  --border-subtle: color-mix(in srgb, rgba(232, 232, 234, 0.12) 55%, transparent);
+  --border-strong: rgba(232, 232, 234, 0.20);
+  --text-primary: #E8E8EA;
+  --text-secondary: color-mix(in srgb, #E8E8EA 78%, transparent);
+  --text-muted: #9A9AA2;
 }
 
 @theme inline {

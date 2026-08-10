@@ -8,5 +8,5 @@ import { redirect } from "next/navigation";
  * `DEFAULT_ORG_SLUG` to pick which one owns the bare domain.
  */
 export default function RootPage() {
-  redirect(`/${process.env.ORG_SLUG ?? process.env.DEFAULT_ORG_SLUG ?? "silent-souls"}`);
+  redirect(`/${process.env.ORG_SLUG ?? process.env.DEFAULT_ORG_SLUG ?? "ninth-circle"}`);
 }

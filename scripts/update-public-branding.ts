@@ -1,9 +1,9 @@
 /**
  * Flip an org's PUBLIC branding to the dark MC palette + copy.
  *
- * Emulator:  ORG_ID=silent-souls npx tsx scripts/update-public-branding.ts
- * Live:      GOOGLE_APPLICATION_CREDENTIALS=<sa.json> NEXT_PUBLIC_FIREBASE_PROJECT_ID=silent-souls \
- *            ORG_ID=silent-souls npx tsx scripts/update-public-branding.ts
+ * Emulator:  ORG_ID=ninth-circle npx tsx scripts/update-public-branding.ts
+ * Live:      GOOGLE_APPLICATION_CREDENTIALS=<sa.json> NEXT_PUBLIC_FIREBASE_PROJECT_ID=ninth-circle \
+ *            ORG_ID=ninth-circle npx tsx scripts/update-public-branding.ts
  */
 import { config } from "dotenv";
 config({ path: [".env.local", ".env"] });
@@ -13,7 +13,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { publicBranding } from "./lib/branding";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "demo-brotherhood-portal";
-const ORG_ID = process.env.ORG_ID ?? "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 
 if (!process.env.FIRESTORE_EMULATOR_HOST && !process.env.GOOGLE_APPLICATION_CREDENTIALS && !process.env.FIREBASE_SERVICE_ACCOUNT_B64) {
   console.error("No emulator host and no live credentials configured.");

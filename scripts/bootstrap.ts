@@ -8,7 +8,7 @@
  * already exists, and the admin account is reused if it already exists.
  *
  *   GOOGLE_APPLICATION_CREDENTIALS=<serviceAccount.json> \
- *   NEXT_PUBLIC_FIREBASE_PROJECT_ID=silent-souls \
+ *   NEXT_PUBLIC_FIREBASE_PROJECT_ID=ninth-circle \
  *   ADMIN_EMAIL=you@example.com \
  *   npx tsx scripts/bootstrap.ts
  */
@@ -32,7 +32,7 @@ import {
 import type { Branding, Patch, StatKey } from "../src/lib/types";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "demo-brotherhood-portal";
-const ORG_ID = process.env.ORG_ID ?? "silent-souls";
+const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
 const ADMIN_ROAD_NAME = process.env.ADMIN_ROAD_NAME ?? "Prez";
 const ADMIN_DISPLAY_NAME = process.env.ADMIN_DISPLAY_NAME ?? "Club President";
@@ -79,7 +79,7 @@ const PATCHES: PatchSeed[] = [
   p("mentor", "Mentor", "leadership", "Sponsor 3 prospects into the club.", 2, { statKey: "recruitment", threshold: 3 }, "front", 0.5, 0.3),
   p("shot-caller", "Shot Caller", "leadership", "Complete 5 special assignments.", 2, { statKey: "specialAssignments", threshold: 5 }, "back", 0.5, 0.3),
   p("presidents-citation", "President's Citation", "recognition", "Awarded personally by the President for exceptional service.", 3, null, "front", 0.5, 0.68),
-  p("brotherhoods-honor", "Brotherhood's Honor", "recognition", "Awarded by club vote for embodying the spirit of the Ravens.", 3, null, "front", 0.5, 0.78),
+  p("brotherhoods-honor", "Brotherhood's Honor", "recognition", "Awarded by club vote for embodying the spirit of the club.", 3, null, "front", 0.5, 0.78),
   p("war-veteran", "War Veteran", "legendary", "Stood their ground when the club needed them most. Manual award.", 4, null, "back", 0.5, 0.45),
 ];
 
