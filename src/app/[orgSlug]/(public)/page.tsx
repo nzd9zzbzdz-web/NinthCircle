@@ -217,18 +217,21 @@ export default async function PublicHomePage({
             pillar; the copy sits on a `relative` layer above it and the blend keeps
             the art far enough down to read as ground rather than as content.
 
-            The knobs are here: `inset-y` and the width caps for how large it reads,
-            and `brightness` below for how hard it burns through the blend. */}
-        <div className="pointer-events-none absolute inset-y-[-140%] left-0 w-[85%] sm:w-[70%] lg:w-[52%]">
+            `brightness` is the vibrancy, and under this blend it is not a taste
+            setting: the filter runs BEFORE the compositing, so raising it lifts more
+            of the art above the section behind it and more of the picture survives.
+            Lowering it to darken the mark also deletes it. 3.8 is the value the
+            treatment was built around and the one the other club runs. */}
+        <div className="pointer-events-none absolute inset-y-[-110%] left-0 w-[78%] sm:w-[62%] lg:w-[42%]">
           <Image
             src={branding.assets.watermark}
             alt=""
             fill
-            sizes="(min-width: 1024px) 52vw, (min-width: 640px) 70vw, 85vw"
+            sizes="(min-width: 1024px) 42vw, (min-width: 640px) 62vw, 78vw"
             className="object-contain object-left"
             style={{
               mixBlendMode: "lighten",
-              filter: "brightness(1.6) contrast(1.12) saturate(1.15)",
+              filter: "brightness(3.8) contrast(1.12) saturate(1.15)",
             }}
           />
         </div>
