@@ -108,6 +108,10 @@ export const NINTH_CIRCLE_PRESET: ClubPreset = {
     // copy nobody wrote. Admin -> Branding fills these.
     publicTagline: "",
     mission: "",
+    // The heading is the shape of the page, so it ships; the line under it is
+    // the club's own writing and stays empty, which renders nothing at all.
+    chainTitle: "Brotherhood",
+    chainBlurb: "",
     // Empty until the club picks one: the layouts skip <MusicPlayer> on an
     // empty id, but mounting it with a bad one parks "This video is
     // unavailable" on the page.

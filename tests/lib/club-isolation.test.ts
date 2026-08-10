@@ -69,6 +69,8 @@ describe("this repo carries no other club's identity", () => {
     // set. A path naming another club is the thing being guarded against.
     const assets = defaultAssetsFor(CLUB);
     for (const key of BRANDING_ASSET_KEYS) {
+      // The plate is the one slot where "nothing" is the real answer.
+      if (key === "plateArt") continue;
       expect(assets[key], key).toMatch(/^\/brand\/(_platform|ninth-circle|members)\//);
     }
   });
@@ -76,6 +78,11 @@ describe("this repo carries no other club's identity", () => {
   it("this club borrows no plate art or hero clip", () => {
     expect(clubPreset(CLUB).plateArt).toBeNull();
     expect(clubPreset(CLUB).heroVideo).toBeNull();
+    // In the asset map that null is spelled "", and it must survive
+    // resolution: a truthy fallback here would be another club's engraving.
+    expect(defaultAssetsFor(CLUB).plateArt).toBe("");
+    expect(resolveBranding(null, "portal", { slug: CLUB }).assets.plateArt).toBe("");
+    expect(resolveBranding(null, "portal", { slug: STRANGER }).assets.plateArt).toBe("");
   });
 });
 
@@ -113,6 +120,23 @@ describe("this club renders as itself before anything is saved", () => {
     expect(preset.copy.creed).toEqual([]);
   });
 
+  it("heads the chain of command with a structural word and no borrowed line", () => {
+    // The heading is the shape of the page, like the pillar titles, so it is
+    // never empty on screen. The blurb under it is somebody's writing, and an
+    // empty one renders nothing at all, which is what an unwritten line should
+    // do. A sentence appearing here that this club did not write is the leak.
+    for (const surface of ["public", "portal"] as const) {
+      const r = resolveBranding(null, surface, { slug: CLUB });
+      expect(r.chainTitle).toBeTruthy();
+      expect(r.chainBlurb).toBe("");
+    }
+    // An unbranded club gets the blank preset's own structural line, which
+    // says only what the section is. It must not be a club's writing.
+    const stranger = resolveBranding(null, "portal", { slug: STRANGER });
+    expect(stranger.chainTitle).toBe(PLATFORM_PRESET.identity.chainTitle);
+    expect(stranger.chainBlurb).toBe(PLATFORM_PRESET.identity.chainBlurb);
+  });
+
   it("leaves the anthem empty so no player is mounted", () => {
     // The layouts skip <MusicPlayer> on an empty id. With one, the embed loads
     // anyway and YouTube shows "This video is unavailable".
@@ -128,6 +152,9 @@ describe("an unbranded club still renders", () => {
         expect(value, token).toBeTruthy();
       }
       for (const key of BRANDING_ASSET_KEYS) {
+        // Except the plate: an unbranded club has none, and the Brotherhood
+        // page falls back to the stacked panel rather than to borrowed art.
+        if (key === "plateArt") continue;
         expect(r.assets[key], key).toBeTruthy();
       }
     }
@@ -149,13 +176,23 @@ describe("an unbranded club still renders", () => {
         colors: { ...PLATFORM_PRESET.colors.portal, primary: "#1E5FD9" },
         fonts: PLATFORM_PRESET.fonts,
         orgDisplayName: "Ninth Circle MC",
-        assets: { clubPatch: "/api/orgs/x/branding/clubPatch?v=1" },
+        chainTitle: "The Table",
+        chainBlurb: "",
+        assets: {
+          clubPatch: "/api/orgs/x/branding/clubPatch?v=1",
+          plateArt: "/api/orgs/x/branding/plateArt?v=1",
+        },
       },
       "portal",
       { slug: CLUB },
     );
     expect(r.colors.primary).toBe("#1E5FD9");
     expect(r.name).toBe("Ninth Circle MC");
+    expect(r.chainTitle).toBe("The Table");
+    // An empty blurb is a choice and survives; an empty TITLE would not.
+    expect(r.chainBlurb).toBe("");
+    // A club with no plate of its own can still upload one and get the art.
+    expect(r.assets.plateArt).toBe("/api/orgs/x/branding/plateArt?v=1");
     expect(r.assets.clubPatch).toBe("/api/orgs/x/branding/clubPatch?v=1");
     expect(r.customAssets.has("clubPatch")).toBe(true);
     // Untouched slots still come from the club's own preset.
