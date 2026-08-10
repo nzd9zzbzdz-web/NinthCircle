@@ -10,8 +10,8 @@ import { BRANDING_ASSET_KEYS } from "@/lib/types";
  * but "this repo contains no club's branding except its own".
  *
  * That matters because the orgs share a Firestore database with the upstream
- * deployment. If a preset for another club were ever copied in here — during a
- * merge from upstream, say — this site would start rendering that club's
+ * deployment. If a preset for another club were ever copied in here (during a
+ * merge from upstream, say) this site would start rendering that club's
  * colours and history for anyone who reached its slug. These tests fail if
  * that happens.
  *
@@ -20,18 +20,30 @@ import { BRANDING_ASSET_KEYS } from "@/lib/types";
  */
 
 const CLUB = "ninth-circle";
+/**
+ * A slug with no preset. This is what EVERY other club in the shared database
+ * looks like from inside this repo, and the cases below that say "unbranded"
+ * mean this, not `CLUB`.
+ */
+const STRANGER = "some-other-club";
 
 describe("this repo carries no other club's identity", () => {
-  it("registers no presets at all", () => {
-    // Empty is the intended state: the club is branded from Admin. If a preset
-    // is added for THIS club, update the guard below rather than deleting it.
-    expect(PRESET_SLUGS).toEqual([]);
+  it("registers this club's preset and nothing else", () => {
+    // One entry, and it is ours. A second name appearing here is the exact
+    // failure this file exists to catch, so assert the whole list rather than
+    // that it merely contains the club.
+    expect(PRESET_SLUGS).toEqual([CLUB]);
   });
 
-  it("every slug resolves to the blank platform preset", () => {
-    for (const slug of [CLUB, "silent-souls", "anything-else", "", undefined]) {
+  it("every other slug resolves to the blank platform preset", () => {
+    for (const slug of [STRANGER, "silent-souls", "", undefined]) {
       expect(clubPreset(slug)).toBe(PLATFORM_PRESET);
     }
+  });
+
+  it("this club resolves to its own preset", () => {
+    expect(clubPreset(CLUB)).not.toBe(PLATFORM_PRESET);
+    expect(clubPreset(CLUB).slug).toBe(CLUB);
   });
 
   it("the blank preset carries no club copy", () => {
@@ -51,18 +63,55 @@ describe("this repo carries no other club's identity", () => {
     expect(PLATFORM_PRESET.heroVideo).toBeNull();
   });
 
-  it("every shipped asset comes from the platform set", () => {
+  it("this club ships no art of its own yet, and none of anyone else's", () => {
+    // The club's palette is its own, but until its files land in
+    // `public/brand/ninth-circle/` every slot points at the neutral generated
+    // set. A path naming another club is the thing being guarded against.
     const assets = defaultAssetsFor(CLUB);
     for (const key of BRANDING_ASSET_KEYS) {
-      expect(assets[key], key).toMatch(/^\/brand\/(_platform|members)\//);
+      expect(assets[key], key).toMatch(/^\/brand\/(_platform|ninth-circle|members)\//);
     }
+  });
+
+  it("this club borrows no plate art or hero clip", () => {
+    expect(clubPreset(CLUB).plateArt).toBeNull();
+    expect(clubPreset(CLUB).heroVideo).toBeNull();
+  });
+});
+
+describe("this club renders as itself before anything is saved", () => {
+  it("puts its own palette on both surfaces", () => {
+    const brass = clubPreset(CLUB).colors.portal.primary;
+    for (const surface of ["public", "portal"] as const) {
+      const r = resolveBranding(null, surface, { slug: CLUB });
+      expect(r.colors.primary).toBe(brass);
+      // Structure takes a neutral: the accent is spent on state, and a border
+      // mixed from the club colour would put it on every panel in the site.
+      expect(r.colors.border).not.toBe(brass);
+    }
+  });
+
+  it("carries no creed, mission or story it did not write", () => {
+    // Blank beats invented. A placeholder sitting in a tagline slot reads as
+    // finished copy nobody signed off.
+    const preset = clubPreset(CLUB);
+    expect(preset.identity.publicTagline).toBe("");
+    expect(preset.identity.mission).toBe("");
+    expect(preset.copy.story).toEqual([]);
+    expect(preset.copy.creed).toEqual([]);
+  });
+
+  it("leaves the anthem empty so no player is mounted", () => {
+    // The layouts skip <MusicPlayer> on an empty id. With one, the embed loads
+    // anyway and YouTube shows "This video is unavailable".
+    expect(defaultBrandingFor(CLUB, "public").anthemVideoId).toBe("");
   });
 });
 
 describe("an unbranded club still renders", () => {
   it("resolves a complete palette and asset set from nothing", () => {
     for (const surface of ["public", "portal"] as const) {
-      const r = resolveBranding(null, surface, { slug: CLUB });
+      const r = resolveBranding(null, surface, { slug: STRANGER });
       for (const [token, value] of Object.entries(r.colors)) {
         expect(value, token).toBeTruthy();
       }
@@ -74,18 +123,12 @@ describe("an unbranded club still renders", () => {
 
   it("shows the organization's own name before the placeholder", () => {
     const r = resolveBranding(null, "public", {
-      slug: CLUB,
+      slug: STRANGER,
       name: "Ninth Circle MC",
     });
     expect(r.name).toBe("Ninth Circle MC");
     // No stored short name and none in the blank preset, so it is derived.
     expect(r.shortName).toBe("NCM");
-  });
-
-  it("leaves the anthem empty so no player is mounted", () => {
-    // The layouts skip <MusicPlayer> on an empty id. With one, the embed loads
-    // anyway and YouTube shows "This video is unavailable".
-    expect(defaultBrandingFor(CLUB, "public").anthemVideoId).toBe("");
   });
 
   it("a stored branding document overrides everything", () => {
@@ -103,7 +146,7 @@ describe("an unbranded club still renders", () => {
     expect(r.name).toBe("Ninth Circle MC");
     expect(r.assets.clubPatch).toBe("/api/orgs/x/branding/clubPatch?v=1");
     expect(r.customAssets.has("clubPatch")).toBe(true);
-    // Untouched slots still come from the platform set.
-    expect(r.assets.characterStage).toBe(PLATFORM_PRESET.assets.characterStage);
+    // Untouched slots still come from the club's own preset.
+    expect(r.assets.characterStage).toBe(clubPreset(CLUB).assets.characterStage);
   });
 });
