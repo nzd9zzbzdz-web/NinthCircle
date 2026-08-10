@@ -199,20 +199,33 @@ export default async function PublicHomePage({
         {/* The art's canvas is near-black (~#020202), darker than the section, so an
             opaque contain image reads as a rectangle. mix-blend-mode:lighten takes the
             per-pixel max against the section bg: the dark canvas becomes exactly the
-            section color (vanishes) while the brighter artwork shows — no seam, any
-            width. The asset card says so, because a transparent PNG here would show
-            as a bright rectangle instead. */}
-        <Image
-          src={branding.assets.watermark}
-          alt=""
-          fill
-          sizes="100vw"
-          className="pointer-events-none object-contain object-left"
-          style={{
-            mixBlendMode: "lighten",
-            filter: "brightness(3.8) contrast(1.12) saturate(1.15)",
-          }}
-        />
+            section color (vanishes) while the brighter artwork shows, with no seam at
+            any width. The asset card says so, because a transparent PNG here would
+            show as a bright rectangle instead. */}
+        {/* The art is square and `contain` fits it to the SHORTER side, so pinning
+            this box to the section made the height the ceiling: on a wide screen the
+            illustration sat small against the left edge no matter how much room was
+            beside it. The box is deliberately taller than the section (inset-y is
+            negative) so the square is sized off a height the section does not have,
+            and the surplus bleeds past the top and bottom into `overflow-hidden`.
+            Width is capped per breakpoint so it never crowds the pillar column.
+
+            The two knobs are here: `inset-y` for how far it bleeds and therefore how
+            large it reads, and `brightness` below for how hard it burns through the
+            blend. */}
+        <div className="pointer-events-none absolute inset-y-[-30%] left-0 w-[62%] sm:w-[48%] lg:w-[34%]">
+          <Image
+            src={branding.assets.watermark}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 34vw, (min-width: 640px) 48vw, 62vw"
+            className="object-contain object-left"
+            style={{
+              mixBlendMode: "lighten",
+              filter: "brightness(2.4) contrast(1.12) saturate(1.15)",
+            }}
+          />
+        </div>
         <div className="relative px-6 py-16 md:py-20 lg:pl-[24%] lg:pr-12">
           <h2 id="creed-heading" className="sr-only">
             The club
