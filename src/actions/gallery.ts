@@ -66,11 +66,21 @@ export async function uploadGalleryPhoto(
 
   try {
     const access = await requireOrgRole(orgId, "member");
-    if (!access.memberId) {
-      return { ok: false, error: "This account isn't linked to a member record" };
-    }
     const canReview =
       access.isSuper || access.role === "admin" || access.role === "officer";
+    // A super admin operating a club they are not IN holds no member record
+    // there, which is a supported state everywhere else in the portal: the cut
+    // says so in words, the nav hides My Profile, and the dashboard guards
+    // every member-keyed read. Refusing the upload made the gallery the single
+    // place that state was fatal.
+    //
+    // Anyone who can review can post without a record; a plain member still
+    // cannot, because a member with no member record is a broken account
+    // rather than an operator, and silently accepting their photo would file
+    // it under nobody.
+    if (!access.memberId && !canReview) {
+      return { ok: false, error: "This account isn't linked to a member record" };
+    }
     // Only a reviewer can ask for the shopfront, and only by ticking the box —
     // an officer posting a club photo shouldn't put it on the charity site by
     // accident just because they had the power to.
@@ -122,7 +132,12 @@ export async function uploadGalleryPhoto(
       if (count >= DAILY_UPLOAD_CAP) return false;
       tx.set(capRef, { count: count + 1 }, { merge: true });
       tx.set(photoRef, {
-        uploadedByMemberId: access.memberId,
+        // "" is the explicit "no member record" marker, not a missing value.
+        // It can never equal a real member id, so every ownership test that
+        // compares a viewer's memberId against this field stays correct: an
+        // operator's photo is owned by nobody, and they reach it through the
+        // reviewer path they already had.
+        uploadedByMemberId: access.memberId ?? "",
         // Firestore rejects an explicit undefined, so an absent caption has to
         // be an absent KEY — the wall falls back to the uploader's name.
         ...(caption ? { caption } : {}),

@@ -38,7 +38,11 @@ export default async function PortalGalleryPage({
     blurDataURL: p.blurDataURL,
     status: p.status,
     visibility: p.visibility,
-    uploaderName: nameOf.get(p.uploadedByMemberId) ?? "Unknown",
+    // An empty id is an operator upload, not a lookup that failed, so it gets
+    // its own label. "Unknown" for a photo the admin just posted reads as a bug.
+    uploaderName: p.uploadedByMemberId
+      ? (nameOf.get(p.uploadedByMemberId) ?? "Unknown")
+      : "Club admin",
     uploadedByMemberId: p.uploadedByMemberId,
     takenLabel:
       (p.createdAt as Timestamp)?.toDate?.().toLocaleDateString("en-US", {

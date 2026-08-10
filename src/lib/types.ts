@@ -548,6 +548,13 @@ export interface ClubEvent {
  */
 export interface GalleryPhoto {
   id: string;
+  /**
+   * The member who posted it, or `""` for a super admin operating a club they
+   * hold no member record in. Empty rather than optional on purpose: every
+   * ownership check compares a viewer's `memberId` against this, and `""` can
+   * never equal a real id, so an operator's photo is owned by nobody and is
+   * reachable only through the reviewer path they already had.
+   */
   uploadedByMemberId: string;
   caption?: string;
   eventId?: string;
