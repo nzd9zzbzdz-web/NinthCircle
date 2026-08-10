@@ -85,10 +85,22 @@ describe("this club renders as itself before anything is saved", () => {
     for (const surface of ["public", "portal"] as const) {
       const r = resolveBranding(null, surface, { slug: CLUB });
       expect(r.colors.primary).toBe(brass);
-      // Structure takes a neutral: the accent is spent on state, and a border
-      // mixed from the club colour would put it on every panel in the site.
-      expect(r.colors.border).not.toBe(brass);
     }
+  });
+
+  it("keeps the portal's structure neutral and lets the shopfront tint its own", () => {
+    // The rule is portal-side. THERE the accent is spent on state, so a border
+    // mixed from the club colour would put brass on every panel before a
+    // component asked for it, and it holds because it is enforced at the token.
+    // The public site is one long piece of art whose structure is part of the
+    // picture, so the same restraint reads as unfinished rather than as
+    // restraint. Asserted as two different values so collapsing them back into
+    // one shared palette fails here.
+    const portal = resolveBranding(null, "portal", { slug: CLUB });
+    const shopfront = resolveBranding(null, "public", { slug: CLUB });
+    expect(portal.colors.border).toMatch(/^rgba\(231,\s*223,\s*207/);
+    expect(shopfront.colors.border).toMatch(/^rgba\(192,\s*143,\s*60/);
+    expect(portal.colors.border).not.toBe(shopfront.colors.border);
   });
 
   it("carries no creed, mission or story it did not write", () => {

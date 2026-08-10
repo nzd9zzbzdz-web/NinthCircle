@@ -222,12 +222,12 @@ export default async function PublicHomePage({
             of the art above the section behind it and more of the picture survives.
             Lowering it to darken the mark also deletes it. 3.8 is the value the
             treatment was built around and the one the other club runs. */}
-        <div className="pointer-events-none absolute inset-y-[-110%] left-0 w-[78%] sm:w-[62%] lg:w-[42%]">
+        <div className="pointer-events-none absolute inset-y-[-110%] left-0 w-[95%] sm:w-[80%] lg:w-[58%]">
           <Image
             src={branding.assets.watermark}
             alt=""
             fill
-            sizes="(min-width: 1024px) 42vw, (min-width: 640px) 62vw, 78vw"
+            sizes="(min-width: 1024px) 58vw, (min-width: 640px) 80vw, 95vw"
             className="object-contain object-left"
             style={{
               mixBlendMode: "lighten",
