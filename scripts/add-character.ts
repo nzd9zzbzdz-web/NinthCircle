@@ -2,7 +2,7 @@
  * Add (or replace) a member's character render for the character screen.
  *
  *   npm run add-character -- <image> <memberId> [orgId]
- *   e.g. npm run add-character -- "C:\renders\six.png" m-six
+ *   e.g. npm run add-character -- "C:\renders\bishop.png" m-bishop
  *
  * Accepts any PNG/JPG/WebP. If the image has a baked-in checkerboard or a
  * light studio background, it is keyed out automatically (flood fill from the

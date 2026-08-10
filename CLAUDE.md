@@ -31,10 +31,19 @@ npm run emulators   # Firebase emulator suite (auth 9099, firestore 8080, storag
 npm run dev         # Next.js on :3000  (or use dev.cmd which fixes PATH)
 ```
 
-`npm run seed` is DESTRUCTIVE and still seeds the TEMPLATE's demo club — six
-members with the founding club's road names. Fine for exercising the app
-locally, wrong for this club's real data. To create the club for real use
-`scripts/bootstrap.ts`: structure and one admin account, no demo members.
+`npm run seed` is DESTRUCTIVE (it `recursiveDelete`s `organizations/${ORG_ID}`
+first, and only that org) and seeds six demo members. Those members are
+club-agnostic on purpose: invented road names, and logins scoped to the org as
+`<handle>@${ORG_ID}.demo`, so seeding a fork never plants another club's people
+in its database. Branding still comes from the slug's preset, so a preset-less
+club seeds blank. Fine for exercising the app locally, still wrong for this
+club's real data. To create the club for real use `scripts/bootstrap.ts`:
+structure and one admin account, no demo members.
+
+`bootstrap.ts` is LIVE-ONLY: it exits when `FIRESTORE_EMULATOR_HOST` is set and
+it requires a service account, and it reads `.env.bootstrap` / `.env`, NOT
+`.env.local` (that file is the emulator profile). On emulators `npm run seed` is
+the only path.
 
 ```bash
 ORG_ID=ninth-circle ADMIN_EMAIL=you@example.com npx tsx scripts/bootstrap.ts

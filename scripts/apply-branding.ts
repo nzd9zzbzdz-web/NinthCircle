@@ -1,7 +1,8 @@
 /**
- * Non-destructive rebrand: merge the Ravens of Death org name + portal/public
- * branding docs into an existing org WITHOUT wiping members, activities, cut,
- * or any other data (unlike `npm run seed`, which recursiveDeletes first).
+ * Non-destructive rebrand: merge the org name + portal/public branding docs for
+ * whichever club `ORG_ID` names into an existing org WITHOUT wiping members,
+ * activities, cut, or any other data (unlike `npm run seed`, which
+ * recursiveDeletes first). The values come from that slug's club preset.
  *
  * Use this to apply a name/theme change to a live emulator (or production) that
  * already has real data in it.

@@ -1,7 +1,13 @@
 /**
- * Seed the emulator (or a live project) with the Ravens of Death MC organization.
+ * Seed the emulator (or a live project) with a demo organization.
  *   npm run seed
  * Requires `firebase emulators:start` running (or live Admin credentials).
+ *
+ * The club this writes is whichever `ORG_ID` names, branded from that slug's
+ * preset via `scripts/lib/branding.ts`. The demo roster below is deliberately
+ * club-agnostic: no road name, email or copy here belongs to a real club, so
+ * seeding a fork never puts another club's people in its database. Real rosters
+ * come from the portal, not from here.
  */
 import { config } from "dotenv";
 config({ path: [".env.local", ".env"] });
@@ -134,46 +140,51 @@ const rap = (
   jailTimeMonths: jailMonths,
 });
 
+// Demo logins are scoped to the org being seeded, so seeding two clubs into one
+// emulator gives each its own accounts instead of fighting over one address.
+const DEMO_EMAIL_DOMAIN = `${ORG_ID}.demo`;
+const demoEmail = (handle: string) => `${handle}@${DEMO_EMAIL_DOMAIN}`;
+
 const MEMBERS: MemberSeed[] = [
   {
-    id: "m-reaper", displayName: "Marcus Cole", roadName: "Reaper",
-    email: "reaper@silentsouls.rp", rankName: "President", role: "admin",
+    id: "m-ironside", displayName: "Victor Hale", roadName: "Ironside",
+    email: demoEmail("ironside"), rankName: "President", role: "admin",
     status: "patched", memberNumber: 1, joinDate: "2023-02-11",
     rapStatus: "At Large",
     stats: { ...rap(187, 12, 34, 96, 23, 2_400_000), clubRuns: 61, churchAttendance: 48, operations: 22, territoryDefense: 14, recruitment: 4, specialAssignments: 9, communityOutreach: 18, charityEvents: 12, securityDetail: 11, territoryPatrol: 20 },
   },
   {
-    id: "m-six", displayName: "Danny Alvarez", roadName: "Six",
-    email: "six@silentsouls.rp", rankName: "Sergeant-at-Arms", role: "officer",
+    id: "m-bishop", displayName: "Andre Salas", roadName: "Bishop",
+    email: demoEmail("bishop"), rankName: "Sergeant-at-Arms", role: "officer",
     status: "patched", memberNumber: 3, joinDate: "2023-04-02",
     rapStatus: "At Large",
     stats: { ...rap(154, 9, 41, 54, 17, 1_100_000), clubRuns: 44, churchAttendance: 39, operations: 17, territoryDefense: 11, recruitment: 2, specialAssignments: 6, securityDetail: 16, territoryPatrol: 12, communityOutreach: 7 },
   },
   {
-    id: "m-thorn", displayName: "Rosa Delgado", roadName: "Thorn",
-    email: "thorn@silentsouls.rp", rankName: "Road Captain", role: "officer",
+    id: "m-mesa", displayName: "Nadia Brandt", roadName: "Mesa",
+    email: demoEmail("mesa"), rankName: "Road Captain", role: "officer",
     status: "patched", memberNumber: 5, joinDate: "2023-07-19",
     rapStatus: "At Large",
     stats: { ...rap(121, 7, 12, 30, 11, 860_000), clubRuns: 52, churchAttendance: 31, operations: 12, territoryDefense: 8, recruitment: 1, specialAssignments: 4, territoryPatrol: 17, communityOutreach: 9, charityEvents: 6 },
   },
   {
-    id: "m-ledger", displayName: "Jimmy Okafor", roadName: "Ledger",
-    email: "ledger@silentsouls.rp", rankName: "Patched Member", role: "member",
+    id: "m-tally", displayName: "Curtis Boateng", roadName: "Tally",
+    email: demoEmail("tally"), rankName: "Patched Member", role: "member",
     status: "patched", memberNumber: 9, joinDate: "2024-03-08",
     rapStatus: "At Large",
     stats: { ...rap(64, 15, 3, 18, 6, 3_800_000), clubRuns: 23, churchAttendance: 19, operations: 6, territoryDefense: 3, communityOutreach: 11, charityEvents: 8, securityDetail: 5 },
   },
   {
-    id: "m-static", displayName: "Tasha Reyes", roadName: "Static",
-    email: "static@silentsouls.rp", rankName: "Patched Member", role: "member",
+    id: "m-wire", displayName: "Priya Raman", roadName: "Wire",
+    email: demoEmail("wire"), rankName: "Patched Member", role: "member",
     status: "patched", memberNumber: 11, joinDate: "2024-09-30",
     rapStatus: "At Large",
     stats: { ...rap(43, 4, 7, 8, 5, 310_000), clubRuns: 14, churchAttendance: 12, operations: 3, territoryPatrol: 6, communityOutreach: 4 },
   },
   {
-    id: "m-patch", displayName: "Eli Munoz", roadName: "Patch",
-    email: "patch@silentsouls.rp", rankName: "Prospect", role: "member",
-    status: "prospect", memberNumber: 14, joinDate: "2026-02-14", sponsorId: "m-six",
+    id: "m-rook", displayName: "Dev Alonzo", roadName: "Rook",
+    email: demoEmail("rook"), rankName: "Prospect", role: "member",
+    status: "prospect", memberNumber: 14, joinDate: "2026-02-14", sponsorId: "m-bishop",
     rapStatus: "On Probation",
     // one club run away from Road Warrior — perfect for the golden-path demo
     stats: { ...rap(12, 1, 0, 0, 2, 18_000), clubRuns: 9, churchAttendance: 3, prospectTasks: 2, territoryPatrol: 4 },
@@ -356,10 +367,10 @@ async function seed() {
     );
   }
 
-  // Prospect profile for Eli
-  await org.collection("prospectProfiles").doc("m-patch").set({
+  // Prospect profile for Rook
+  await org.collection("prospectProfiles").doc("m-rook").set({
     startDate: Timestamp.fromDate(new Date("2026-02-14")),
-    sponsorMemberId: "m-six",
+    sponsorMemberId: "m-bishop",
     requirements: [
       { key: "church", label: "Church Attendance", statKey: "churchAttendance", target: 5, manualProgress: null },
       { key: "runs", label: "Club Runs", statKey: "clubRuns", target: 10, manualProgress: null },
@@ -368,13 +379,13 @@ async function seed() {
     status: "active",
   });
 
-  // A pending activity for the golden path (Eli's 10th club ride)
+  // A pending activity for the golden path (Rook's 10th club ride)
   await org.collection("activities").doc("a-golden-path").set({
-    memberId: "m-patch",
+    memberId: "m-rook",
     entries: [{ typeId: "club-ride", statKey: "clubRuns", quantity: 1 }],
     date: Timestamp.fromDate(new Date("2026-07-05")),
     description: "Full club run out to Paleto Bay and back, rode sweep the whole way.",
-    witnesses: ["m-six", "m-thorn"],
+    witnesses: ["m-bishop", "m-mesa"],
     status: "pending",
     createdAt: Timestamp.now(),
   });
@@ -400,7 +411,7 @@ async function seed() {
     visibility: "public",
     publicTitle: "Summer Community Food Drive",
     publicDescription:
-      "Join the Ravens of Death Community Foundation at Legion Square for our quarterly food drive. All donations go directly to families in need across Los Santos.",
+      `Join ${ORG_PUBLIC_NAME} at Legion Square for our quarterly food drive. All donations go directly to families in need across Los Santos.`,
     activityTypeId: "charity-event",
     createdBy: "system",
     createdAt: Timestamp.now(),
@@ -419,7 +430,7 @@ async function seed() {
   await org.collection("timeline").doc("t-clubhouse").set({
     date: Timestamp.fromDate(new Date("2023-08-04")),
     title: "First Clubhouse Purchased",
-    description: "The Ravens put down roots. The Sandy Shores clubhouse becomes home.",
+    description: "The club put down roots. The Sandy Shores clubhouse becomes home.",
     kind: "manual",
     icon: "home",
     createdBy: "system",
@@ -430,11 +441,11 @@ async function seed() {
     id: string; label: string; style: string; description: string;
     u: number; v: number; createdByMemberId: string;
   }> = [
-    { id: "mk-clubhouse", label: "The Clubhouse", style: "clubhouse", description: "Home. Sandy Shores. Colors on the wall, prospects on the door.", u: 0.63, v: 0.4, createdByMemberId: "m-reaper" },
-    { id: "mk-sheriff", label: "Sandy Shores Sheriff", style: "cops", description: "BCSO substation. They watch the clubhouse from here, so assume eyes.", u: 0.6, v: 0.38, createdByMemberId: "m-six" },
-    { id: "mk-grapeseed", label: "Rival hangout, Grapeseed", style: "rival", description: "Lost MC drink at the farmhouse most nights. Do not ride through alone.", u: 0.68, v: 0.32, createdByMemberId: "m-thorn" },
-    { id: "mk-paleto", label: "Paleto fuel stop", style: "run", description: "Standard rally point on the northern run. Regroup before the coast road.", u: 0.42, v: 0.14, createdByMemberId: "m-six" },
-    { id: "mk-legion", label: "Legion Square meet", style: "meet", description: "Neutral ground for city sit-downs. Public, cameras everywhere, so behave.", u: 0.42, v: 0.75, createdByMemberId: "m-reaper" },
+    { id: "mk-clubhouse", label: "The Clubhouse", style: "clubhouse", description: "Home. Sandy Shores. Colors on the wall, prospects on the door.", u: 0.63, v: 0.4, createdByMemberId: "m-ironside" },
+    { id: "mk-sheriff", label: "Sandy Shores Sheriff", style: "cops", description: "BCSO substation. They watch the clubhouse from here, so assume eyes.", u: 0.6, v: 0.38, createdByMemberId: "m-bishop" },
+    { id: "mk-grapeseed", label: "Rival hangout, Grapeseed", style: "rival", description: "Lost MC drink at the farmhouse most nights. Do not ride through alone.", u: 0.68, v: 0.32, createdByMemberId: "m-mesa" },
+    { id: "mk-paleto", label: "Paleto fuel stop", style: "run", description: "Standard rally point on the northern run. Regroup before the coast road.", u: 0.42, v: 0.14, createdByMemberId: "m-bishop" },
+    { id: "mk-legion", label: "Legion Square meet", style: "meet", description: "Neutral ground for city sit-downs. Public, cameras everywhere, so behave.", u: 0.42, v: 0.75, createdByMemberId: "m-ironside" },
   ];
   for (const mk of mapMarkers) {
     const { id, ...data } = mk;
@@ -444,7 +455,7 @@ async function seed() {
       updatedAt: Timestamp.now(),
     });
   }
-  await org.collection("mapTerritories").doc("turf-ravens").set({
+  await org.collection("mapTerritories").doc("turf-home").set({
     crewName: ORG_DISPLAY_NAME,
     label: "Sandy Shores turf",
     color: null, // auto color from crew name
@@ -452,7 +463,7 @@ async function seed() {
       { u: 0.55, v: 0.33 }, { u: 0.72, v: 0.33 },
       { u: 0.74, v: 0.45 }, { u: 0.57, v: 0.47 },
     ],
-    createdByMemberId: "m-reaper",
+    createdByMemberId: "m-ironside",
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
   });
@@ -464,7 +475,7 @@ async function seed() {
       { u: 0.48, v: 0.72 }, { u: 0.6, v: 0.73 },
       { u: 0.61, v: 0.82 }, { u: 0.49, v: 0.83 },
     ],
-    createdByMemberId: "m-thorn",
+    createdByMemberId: "m-mesa",
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
   });
