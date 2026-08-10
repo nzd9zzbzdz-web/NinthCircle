@@ -34,7 +34,7 @@ import {
   portalBranding,
   publicBranding,
 } from "./lib/branding";
-import type { Branding, Patch, StatKey } from "../src/lib/types";
+import type { Branding, Patch, SessionClaims, StatKey, UserDoc } from "../src/lib/types";
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "demo-brotherhood-portal";
 const ORG_ID = process.env.ORG_ID ?? "ninth-circle";
@@ -194,8 +194,30 @@ async function bootstrap() {
     },
     { merge: true },
   );
-  await auth.setCustomUserClaims(uid, { orgs: { [ORG_ID]: { r: "admin", m: memberId } } });
-  console.log("  ✓ admin member record + membership + claims");
+  // Claims are rebuilt from the WHOLE users doc, never replaced with just this
+  // org. setCustomUserClaims overwrites rather than merges, so writing only
+  // ORG_ID here deleted every other membership the account held: bootstrapping a
+  // second club onto an existing admin locked them out of the first one, and the
+  // users doc (merge: true) still said they had access. Same rebuild as
+  // syncUserClaims, which a script cannot import because it is server-only.
+  const userSnap = await db.collection("users").doc(uid).get();
+  const userDoc = userSnap.data() as UserDoc | undefined;
+  const claims: SessionClaims = {};
+  if (userDoc?.superAdmin) claims.superAdmin = true;
+  const memberships = userDoc?.memberships ?? {};
+  if (Object.keys(memberships).length > 0) {
+    claims.orgs = {};
+    for (const [id, m] of Object.entries(memberships)) {
+      claims.orgs[id] = { r: m.role, m: m.memberId };
+    }
+  }
+  await auth.setCustomUserClaims(uid, claims as object);
+  // Matches syncUserClaims: stale sessions must die, since the portal layout
+  // verifies with checkRevoked: true.
+  await auth.revokeRefreshTokens(uid);
+  console.log(
+    `  ✓ admin member record + membership + claims (orgs: ${Object.keys(claims.orgs ?? {}).join(", ")})`,
+  );
 
   // Digital Cut config (M8): vest surfaces, slots, rank visuals, patch rarity.
   const cut = await writeCutConfig(db, ORG_ID, { orgName: ORG_DISPLAY_NAME, location: ORG_LOCATION });
