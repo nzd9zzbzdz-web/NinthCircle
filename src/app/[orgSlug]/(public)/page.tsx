@@ -208,21 +208,27 @@ export default async function PublicHomePage({
             beside it. The box is deliberately taller than the section (inset-y is
             negative) so the square is sized off a height the section does not have,
             and the surplus bleeds past the top and bottom into `overflow-hidden`.
-            Width is capped per breakpoint so it never crowds the pillar column.
 
-            The two knobs are here: `inset-y` for how far it bleeds and therefore how
-            large it reads, and `brightness` below for how hard it burns through the
-            blend. */}
-        <div className="pointer-events-none absolute inset-y-[-30%] left-0 w-[62%] sm:w-[48%] lg:w-[34%]">
+            At this size the section is a narrow window onto the middle of the art
+            rather than a frame around all of it, which is the point: what shows is
+            the centre of the patch, and the rockers run off above and below. Both
+            axes have to move together or neither does, since `contain` obeys
+            whichever is smaller. The width cap does now reach behind the first
+            pillar; the copy sits on a `relative` layer above it and the blend keeps
+            the art far enough down to read as ground rather than as content.
+
+            The knobs are here: `inset-y` and the width caps for how large it reads,
+            and `brightness` below for how hard it burns through the blend. */}
+        <div className="pointer-events-none absolute inset-y-[-140%] left-0 w-[85%] sm:w-[70%] lg:w-[52%]">
           <Image
             src={branding.assets.watermark}
             alt=""
             fill
-            sizes="(min-width: 1024px) 34vw, (min-width: 640px) 48vw, 62vw"
+            sizes="(min-width: 1024px) 52vw, (min-width: 640px) 70vw, 85vw"
             className="object-contain object-left"
             style={{
               mixBlendMode: "lighten",
-              filter: "brightness(2.4) contrast(1.12) saturate(1.15)",
+              filter: "brightness(1.6) contrast(1.12) saturate(1.15)",
             }}
           />
         </div>
