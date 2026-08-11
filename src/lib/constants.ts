@@ -90,6 +90,18 @@ export const CHARACTER_POSE_LIMITS = {
   scale: { min: 15, max: 130 },
 } as const;
 
+/**
+ * Diamond slots on the character stage's side rail, and so the cap on
+ * `member.showcasePatchIds`.
+ *
+ * Four because the stage art is PAINTED with four frames down the left edge
+ * (`SLOT_POS` in CharacterStage measures them). This is not a taste setting: a
+ * fifth entry would render over leather. Lives here rather than in the
+ * component because the save action and the profile page both have to agree
+ * with it, and neither can import a client module.
+ */
+export const CHARACTER_SHOWCASE_SLOTS = 4;
+
 export const STAT_LABELS: Record<StatKey, string> = {
   churchAttendance: "Church Attendance",
   clubRuns: "Club Runs",

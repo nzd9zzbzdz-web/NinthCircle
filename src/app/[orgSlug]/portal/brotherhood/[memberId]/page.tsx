@@ -3,6 +3,10 @@ import { PAGE_W } from "@/lib/page-width";
 import { CharacterArtUploader } from "@/components/portal/CharacterArtUploader";
 import { type StagePatch } from "@/components/portal/CharacterStage";
 import { CharacterPoseEditor } from "@/components/portal/CharacterPoseEditor";
+import {
+  EmblemShowcaseEditor,
+  type ShowcaseOption,
+} from "@/components/portal/EmblemShowcaseEditor";
 import { EmblemLadders } from "@/components/portal/EmblemLadders";
 import { Leaderboard } from "@/components/portal/Leaderboard";
 import { MemberBio } from "@/components/portal/MemberBio";
@@ -11,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { composeLadders, patchArtUrl } from "@/lib/patch-ladders";
 import { loadLeaderboard } from "@/lib/leaderboard-data";
 import { composeServiceRecord } from "@/lib/service-record";
+import { resolveShowcase } from "@/lib/showcase";
 import { requireOrgRole } from "@/lib/auth/session";
 import { orgRef } from "@/lib/firebase/admin";
 import { getBranding, getOrgBySlug } from "@/lib/tenant";
@@ -22,7 +27,7 @@ import {
   listRanks,
   listServiceRecord,
 } from "@/lib/queries";
-import { CRIMINAL_RECORD_ROWS } from "@/lib/constants";
+import { CHARACTER_SHOWCASE_SLOTS, CRIMINAL_RECORD_ROWS } from "@/lib/constants";
 import { resolveBranding } from "@/lib/branding-resolve";
 import type { Timestamp } from "firebase-admin/firestore";
 
@@ -82,9 +87,11 @@ export default async function MemberDetailPage({
   const patchById = new Map(patches.map((p) => [p.id, p]));
   const brand = resolveBranding(branding, "portal", org);
 
-  // Top patches for the stage's diamond slots — rarest first, then tier.
+  // Everything this member has actually been awarded, rarest first then tier.
+  // That order is both the automatic pick for the stage rail and the order the
+  // picker lists, so choosing by hand starts from what you were already shown.
   const rarityWeight = { legendary: 4, epic: 3, rare: 2, common: 1 } as const;
-  const stagePatches: StagePatch[] = awards
+  const earned = awards
     .map((award) => ({ award, patch: patchById.get(award.patchId) }))
     .filter((x): x is { award: (typeof awards)[number]; patch: NonNullable<ReturnType<typeof patchById.get>> } => Boolean(x.patch))
     .sort(
@@ -92,8 +99,17 @@ export default async function MemberDetailPage({
         rarityWeight[b.patch.rarity ?? "common"] -
           rarityWeight[a.patch.rarity ?? "common"] ||
         b.patch.tier - a.patch.tier,
-    )
-    .slice(0, 4)
+    );
+  // A saved showcase wins; absent ⇒ the automatic pick, which is what every
+  // member had before the rail could be chosen. See resolveShowcase for why a
+  // saved id is re-checked against what is currently held.
+  const { chosen, rail } = resolveShowcase(
+    earned,
+    (e) => e.patch.id,
+    member.showcasePatchIds,
+    CHARACTER_SHOWCASE_SLOTS,
+  );
+  const stagePatches: StagePatch[] = rail
     .map(({ award, patch }) => {
       const awardedAt = (award.awardedAt as Timestamp)?.toDate?.();
       return {
@@ -108,6 +124,13 @@ export default async function MemberDetailPage({
         artUrl: patchArtUrl(org.id, patch.id, patchArt),
       };
     });
+
+  const showcaseOptions: ShowcaseOption[] = earned.map(({ patch }) => ({
+    patchId: patch.id,
+    name: patch.name,
+    artUrl: patchArtUrl(org.id, patch.id, patchArt),
+    kindLabel: patch.emblem === true ? "Emblem" : "Patch",
+  }));
 
   // Every profile gets a Criminal Record, built from the stats that approved
   // activity logs move. New members start clean at zero rather than blank.
@@ -160,13 +183,20 @@ export default async function MemberDetailPage({
           characterPath={uploadedArt ?? member.photoPath ?? brand.assets.defaultAvatar}
         />
         {canEditSelf && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-3">
             <CharacterArtUploader
               orgId={org.id}
               memberId={memberId}
               hasCustomArt={Boolean(uploadedArt)}
               awaitingReview={Boolean(uploadedArt) && !artApproved}
               needsApproval={needsApproval}
+            />
+            <EmblemShowcaseEditor
+              orgId={org.id}
+              memberId={memberId}
+              options={showcaseOptions}
+              initialSelection={chosen.map(({ patch }) => patch.id)}
+              isSelf={isSelf}
             />
           </div>
         )}

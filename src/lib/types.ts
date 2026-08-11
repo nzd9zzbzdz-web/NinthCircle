@@ -288,6 +288,17 @@ export interface Member {
   photoPath?: string;
   /** Character-stage placement; falls back to DEFAULT_CHARACTER_POSE. */
   characterPose?: CharacterPose;
+  /**
+   * Which awards fill the diamond rail down the side of the character stage,
+   * in slot order, capped at CHARACTER_SHOWCASE_SLOTS.
+   *
+   * Absent ⇒ the automatic pick (rarest first, then tier), which is what every
+   * member had before the rail could be chosen. An id here that the member does
+   * not actually hold is ignored at render: the list is validated on write, but
+   * an award can be reconciled away afterwards and a stale id must not be able
+   * to display an emblem nobody earned.
+   */
+  showcasePatchIds?: string[];
   /** @deprecated Legacy hand-authored rap sheet — see {@link RapSheetEntry}. */
   rapSheet?: RapSheetEntry[];
   /** Character-screen status line, e.g. "At Large", "Incarcerated". */

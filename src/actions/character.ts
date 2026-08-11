@@ -10,7 +10,11 @@ import {
   keyOutLightBackground,
   needsBackgroundKeying,
 } from "@/lib/character-key";
-import { clampPose, saveCharacterPoseSchema } from "@/lib/schemas/character";
+import {
+  clampPose,
+  saveCharacterPoseSchema,
+  saveEmblemShowcaseSchema,
+} from "@/lib/schemas/character";
 import type { ActionResult } from "./activities";
 import type { CharacterPose } from "@/lib/types";
 
@@ -245,6 +249,74 @@ export async function saveCharacterPose(raw: {
             detail: `x=${pose.x.toFixed(1)} y=${pose.y.toFixed(1)} h=${pose.scale.toFixed(1)}`,
           }
         : {}),
+    });
+
+    revalidateOrgTags(orgId, "members");
+    revalidatePath(`/[orgSlug]/portal/brotherhood/[memberId]`, "page");
+    return { ok: true };
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+/**
+ * Choose which awards fill the diamond rail on the character stage — your own,
+ * or anyone's as an admin. Same self-service rule as the pose: it is your
+ * character screen, and the choice is reversible in a click.
+ *
+ * Pass an empty array to clear it and fall back to the automatic pick.
+ *
+ * Every id is checked against an award the member actually HOLDS. The whole
+ * point of the rail is that those four were earned, so letting a crafted
+ * request seat an unearned emblem would turn the best-looking part of the
+ * profile into the least trustworthy. Awards use the composite id
+ * `memberId_patchId`, so the check is one getAll of at most four refs rather
+ * than a query.
+ */
+export async function saveEmblemShowcase(raw: {
+  orgId: string;
+  memberId: string;
+  patchIds: string[];
+}): Promise<ActionResult> {
+  const parsed = saveEmblemShowcaseSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+  const { orgId, memberId, patchIds } = parsed.data;
+
+  try {
+    const { access, isSelf } = await requireSelfOrRole(orgId, memberId, "admin");
+    const org = orgRef(orgId);
+    const memberRef = org.collection("members").doc(memberId);
+    if (!(await memberRef.get()).exists) {
+      return { ok: false, error: "Member not found" };
+    }
+
+    if (patchIds.length > 0) {
+      const awardSnaps = await org.firestore.getAll(
+        ...patchIds.map((id) => org.collection("awardedPatches").doc(`${memberId}_${id}`)),
+      );
+      const missing = patchIds.filter((_, i) => !awardSnaps[i].exists);
+      if (missing.length > 0) {
+        return {
+          ok: false,
+          error: `Not earned yet: ${missing.join(", ")}`,
+        };
+      }
+    }
+
+    await memberRef.update({
+      showcasePatchIds: patchIds.length > 0 ? patchIds : FieldValue.delete(),
+    });
+    await writeAuditLog(orgId, {
+      actorUid: access.user.uid,
+      action: patchIds.length
+        ? `member.emblemShowcase${isSelf ? ".self" : ""}`
+        : `member.emblemShowcase.reset${isSelf ? ".self" : ""}`,
+      targetPath: memberRef.path,
+      // Omitted entirely on reset: Firestore rejects an explicit `undefined`,
+      // which would fail the log after the rail already changed.
+      ...(patchIds.length ? { detail: patchIds.join(", ") } : {}),
     });
 
     revalidateOrgTags(orgId, "members");
