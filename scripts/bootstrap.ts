@@ -24,7 +24,13 @@ import { randomBytes } from "node:crypto";
 import { hasLiveCredentials, scriptApp } from "./lib/adminApp";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
-import { ACTIVITY_TYPE_SEEDS, DEFAULT_RANKS, rankDocId } from "../src/lib/constants";
+import {
+  ACTIVITY_TYPE_SEEDS,
+  CRIMINAL_PATCH_SEEDS,
+  DEFAULT_RANKS,
+  RETIRED_PATCH_IDS,
+  rankDocId,
+} from "../src/lib/constants";
 import { writeCutConfig } from "./lib/writeCutConfig";
 import {
   ORG_DISPLAY_NAME,
@@ -78,14 +84,19 @@ const PATCHES: PatchSeed[] = [
   p("iron-rider", "Iron Rider", "activity", "Complete 50 club runs.", 2, { statKey: "clubRuns", threshold: 50 }, "front", 0.3, 0.52),
   p("faithful", "Faithful", "activity", "Attend 10 church meetings.", 1, { statKey: "churchAttendance", threshold: 10 }, "front", 0.7, 0.42),
   p("dedicated-soul", "Dedicated Soul", "activity", "Attend 25 church meetings.", 2, { statKey: "churchAttendance", threshold: 25 }, "front", 0.7, 0.52),
-  p("ghost-rider", "Ghost Rider", "activity", "Participate in 10 operations.", 2, { statKey: "operations", threshold: 10 }, "back", 0.3, 0.62),
-  p("guardian", "Guardian", "activity", "Complete 10 security details.", 1, { statKey: "securityDetail", threshold: 10 }, "back", 0.7, 0.62),
-  p("night-watchman", "Night Watchman", "activity", "Complete 15 territory patrols.", 1, { statKey: "territoryPatrol", threshold: 15 }, "back", 0.3, 0.72),
-  p("territory-defender", "Territory Defender", "activity", "Defend the territory 10 times.", 2, { statKey: "territoryDefense", threshold: 10 }, "back", 0.7, 0.72),
-  p("community-pillar", "Community Pillar", "service", "Complete 15 community outreach actions.", 1, { statKey: "communityOutreach", threshold: 15 }, "front", 0.3, 0.62),
-  p("giving-soul", "Giving Soul", "service", "Work 10 charity events.", 1, { statKey: "charityEvents", threshold: 10 }, "front", 0.7, 0.62),
-  p("mentor", "Mentor", "leadership", "Sponsor 3 prospects into the club.", 2, { statKey: "recruitment", threshold: 3 }, "front", 0.5, 0.3),
-  p("shot-caller", "Shot Caller", "leadership", "Complete 5 special assignments.", 2, { statKey: "specialAssignments", threshold: 5 }, "back", 0.5, 0.3),
+  // Criminal record emblems (CRIMINAL_PATCH_SEEDS — the five-tier ladders
+  // derived from PATCH_LADDERS) replace the retired club set here, exactly as
+  // in the demo seed; see RETIRED_PATCH_IDS in constants. Leaving them out is
+  // what made a bootstrapped club open with 15 patches and no emblem ladders
+  // at all, while a seeded one got the full set. `rarity` is carried through
+  // rather than left to writeCutConfig's tier backfill, which would disagree
+  // with the sync action on any tier that sets its own. `emblem` keeps them
+  // off the cut.
+  ...CRIMINAL_PATCH_SEEDS.map((c) => ({
+    ...p(c.id, c.name, c.category, c.description, c.tier, c.requirement, c.surface, c.u, c.v),
+    rarity: c.rarity,
+    emblem: c.emblem,
+  })),
   p("presidents-citation", "President's Citation", "recognition", "Awarded personally by the President for exceptional service.", 3, null, "front", 0.5, 0.68),
   p("brotherhoods-honor", "Brotherhood's Honor", "recognition", "Awarded by club vote for embodying the spirit of the club.", 3, null, "front", 0.5, 0.78),
   p("war-veteran", "War Veteran", "legendary", "Stood their ground when the club needed them most. Manual award.", 4, null, "back", 0.5, 0.45),
@@ -150,7 +161,24 @@ async function bootstrap() {
   for (const { id, ...patch } of PATCHES) {
     await org.collection("patches").doc(id).set(patch);
   }
-  console.log(`  ✓ ${PATCHES.length} patches`);
+
+  // Re-running against a club bootstrapped before the emblem split: the eight
+  // patches whose requirement stat is no longer loggable have to come off the
+  // board, or they sit there unearnable forever. Deactivate rather than delete,
+  // same as syncDefaultActivityTypes — an award already granted still has to
+  // resolve a name.
+  let patchesRetired = 0;
+  for (const id of RETIRED_PATCH_IDS) {
+    const ref = org.collection("patches").doc(id);
+    const snap = await ref.get();
+    if (!snap.exists || snap.data()?.active === false) continue;
+    await ref.set({ active: false }, { merge: true });
+    patchesRetired += 1;
+  }
+  console.log(
+    `  ✓ ${PATCHES.length} patches (${CRIMINAL_PATCH_SEEDS.length} criminal-record emblems)` +
+      (patchesRetired ? `, ${patchesRetired} retired` : ""),
+  );
 
   // ── Founding admin ──
   let uid: string;
