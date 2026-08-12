@@ -288,6 +288,19 @@ export interface CharacterPose {
   scale: number; // figure height, % of stage height
 }
 
+/**
+ * One award pinned to the character stage by its owner. When a member has any
+ * of these, the stage shows their arrangement instead of the automatic
+ * rarest-four diamond slots. Same unit convention as {@link CharacterPose}:
+ * percentages of the stage box, so a layout holds at any viewport size.
+ */
+export interface StageEmblemPlacement {
+  patchId: string;
+  x: number; // tile center, % of stage width
+  y: number; // tile center, % of stage height
+  size: number; // tile width, % of stage width
+}
+
 export interface Member {
   id: string;
   uid: string | null;
@@ -296,6 +309,13 @@ export interface Member {
   photoPath?: string;
   /** Character-stage placement; falls back to DEFAULT_CHARACTER_POSE. */
   characterPose?: CharacterPose;
+  /**
+   * Member-arranged emblems on the character stage. Absent ⇒ the automatic
+   * rarest-four slots; present (even empty) ⇒ exactly these, where the member
+   * put them. Only awards the member has actually earned can be placed —
+   * saveCharacterEmblems checks each one against awardedPatches.
+   */
+  characterEmblems?: StageEmblemPlacement[];
   /** @deprecated Legacy hand-authored rap sheet — see {@link RapSheetEntry}. */
   rapSheet?: RapSheetEntry[];
   /** Character-screen status line, e.g. "At Large", "Incarcerated". */
@@ -511,7 +531,7 @@ export interface CutRenderModel {
   back: ResolvedPlacement[];
 }
 
-// ── Prospects, votes, events, gallery, timeline ───────────────────────
+// ── Prospects, gallery ────────────────────────────────────────────────
 
 export interface ProspectRequirement {
   key: string;
@@ -527,42 +547,9 @@ export interface ProspectProfile {
   sponsorMemberId?: string;
   targetPatchDate?: Timestamp | Date;
   requirements: ProspectRequirement[];
+  /** `vote_pending` records that the club is deciding, wherever it votes.
+   *  There is no in-portal ballot: it is a status an officer sets by hand. */
   status: "active" | "vote_pending" | "patched" | "dropped";
-  voteId?: string;
-}
-
-export interface Vote {
-  id: string;
-  type: "prospect_patch" | "promotion" | "club_decision";
-  subjectMemberId?: string;
-  question: string;
-  options: string[];
-  eligibility: "officers" | "patched" | "all";
-  anonymous: boolean;
-  status: "open" | "closed";
-  opensAt: Timestamp | Date;
-  closesAt: Timestamp | Date;
-  results?: Record<string, number>;
-  outcome?: string;
-  createdBy: string;
-}
-
-export type EventType = "church" | "ride" | "operation" | "community";
-
-export interface ClubEvent {
-  id: string;
-  title: string;
-  type: EventType;
-  startAt: Timestamp | Date;
-  endAt?: Timestamp | Date;
-  location: string;
-  description: string;
-  visibility: "portal" | "public";
-  publicTitle?: string; // sanitized cover-story copy
-  publicDescription?: string;
-  activityTypeId?: string; // attendance feeds this activity type
-  createdBy: string;
-  createdAt: Timestamp | Date;
 }
 
 /**
@@ -584,7 +571,6 @@ export interface GalleryPhoto {
    */
   uploadedByMemberId: string;
   caption?: string;
-  eventId?: string;
   /** Rejection DELETES the photo (see `reviewGalleryPhoto`), so there is no
    *  "rejected" state to read back — same call as a rejected character render. */
   status: "pending" | "approved";
@@ -607,18 +593,6 @@ export interface GalleryPhoto {
    *  patch art needs a second query (`listPatchArtVersions`) for the same. */
   updatedAt: Timestamp | Date;
   createdAt: Timestamp | Date;
-}
-
-export interface TimelineEntry {
-  id: string;
-  date: Timestamp | Date;
-  title: string;
-  description: string;
-  kind: "manual" | "milestone";
-  milestoneKey?: string; // idempotency key for auto-milestones
-  icon?: string;
-  imagePath?: string;
-  createdBy: string; // uid or 'system'
 }
 
 // ── Club Map (tactical territory map) ─────────────────────────────────
