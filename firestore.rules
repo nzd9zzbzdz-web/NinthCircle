@@ -45,6 +45,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /discordLinkCodes/{code} {
+      // Discord link handshake: minted by a server action, redeemed by the
+      // bot. Server-only both ways, same as invites.
+      allow read, write: if false;
+    }
+
+    match /discordClubs/{orgId} {
+      // Which Discord server a club rides in, and where its tickets land for
+      // review. One server can host several clubs, so this is keyed by club.
+      // Written only by /connect (admin role proven through the account
+      // link). Server-only.
+      allow read, write: if false;
+    }
+
     match /organizations/{orgId} {
       allow read: if isMember(orgId);
       allow write: if false;
