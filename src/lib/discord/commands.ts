@@ -99,13 +99,41 @@ export const DISCORD_COMMANDS = [
   },
   {
     type: 1,
+    name: "panel",
+    description: "Post the club's Activity Logger card in this channel (admins)",
+    // Same reasoning as /connect: a member who found this could only ever be
+    // refused, so keep it out of their picker.
+    default_member_permissions: "32",
+    options: [
+      {
+        type: 3,
+        name: "club",
+        description: "Club slug, if you administer more than one",
+        required: false,
+        autocomplete: true,
+      },
+    ],
+  },
+  {
+    type: 1,
     name: "connect",
     description: "Bring a club into this server (club admins only)",
+    // Hidden from anyone without Discord's Manage Server permission (1 << 5).
+    // Presentation only: the real gate is the club's ADMIN portal role,
+    // checked against the caller's linked account. Without this, every member
+    // sees a setup command they can only ever be refused by.
+    default_member_permissions: "32",
     options: [
       {
         type: 7, // channel
         name: "channel",
         description: "Officer channel where this club's tickets land for review",
+        required: false,
+      },
+      {
+        type: 7,
+        name: "tickets",
+        description: "Members' channel; the Activity Logger card is posted there",
         required: false,
       },
       {
